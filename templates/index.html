@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Tracker — Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/style.css">
+</head>
+<body data-mood="{{ latest_mood | default('happy') }}">
+  <header class="site-header">
+    <a href="/proxy/5000/" class="logo">
+      <span class="logo-emoji">🌈</span>
+      <span class="logo-text">Mood Tracker</span>
+    </a>
+    <nav class="site-nav">
+      <a href="/proxy/5000/" class="nav-link active">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </a>
+      <a href="history" class="nav-link">
+        <span class="nav-icon">📜</span>
+        <span>My Quotes</span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <section class="hero">
+      <h1>How are you feeling today?</h1>
+      <p class="hero-sub">Pick your mood, what you're doing, and tell us about it!</p>
+    </section>
+
+    {% if result %}
+    <section class="quote-result">
+      <div class="quote-result-emoji">{{ result.mood_emoji }}</div>
+      <h2>Your Special Quote</h2>
+      <blockquote class="quote-result-text">"{{ result.quote }}"</blockquote>
+      <a href="/proxy/5000/" class="btn-submit">Awesome! 🎉</a>
+    </section>
+    {% endif %}
+
+    <form class="mood-form" method="post" action="/proxy/5000/">
+      <input type="hidden" name="_token" value="{{ form_token }}">
+      <fieldset class="picker-section">
+        <legend>😊 Your Mood</legend>
+        <div class="picker-grid" role="radiogroup" aria-label="Select your mood">
+          {% for key, mood in moods.items() %}
+          <label class="picker-card">
+            <input type="radio" name="mood" value="{{ key }}" required
+              {% if form_mood == key or (not form_mood and result and result.mood == key) %}checked{% endif %}>
+            <span class="picker-emoji">{{ mood.emoji }}</span>
+            <span class="picker-label">{{ mood.label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset class="picker-section">
+        <legend>🎯 What are you doing?</legend>
+        <div class="picker-grid" role="radiogroup" aria-label="Select your activity">
+          {% for key, activity in activities.items() %}
+          <label class="picker-card">
+            <input type="radio" name="activity" value="{{ key }}" required
+              {% if form_activity == key or (not form_activity and result and result.activity == key) %}checked{% endif %}>
+            <span class="picker-emoji">{{ activity.emoji }}</span>
+            <span class="picker-label">{{ activity.label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <div class="message-section">
+        <label for="message">✏️ Tell us more!</label>
+        <textarea
+          id="message"
+          name="message"
+          rows="4"
+          maxlength="500"
+          placeholder="What happened? How do you feel about it?"
+          required
+        >{% if form_message %}{{ form_message }}{% elif result %}{{ result.message }}{% endif %}</textarea>
+        <span class="char-count">Max 500 characters</span>
+      </div>
+
+      {% if error %}
+      <p class="form-error">{{ error }}</p>
+      {% endif %}
+
+      <button type="submit" class="btn-submit" id="submit-btn">
+        <span class="btn-text">✨ Get My Quote!</span>
+        <span class="btn-loading" hidden>Creating magic...</span>
+      </button>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made with 💖 — track your feelings!</p>
+  </footer>
+
+  <script src="./static/js/form-submit.js"></script>
+</body>
+</html>

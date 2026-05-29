@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Tracker — My Quotes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/style.css">
+</head>
+<body data-mood="{{ latest_mood | default('happy') }}">
+  <header class="site-header">
+    <a href="/proxy/5000/" class="logo">
+      <span class="logo-emoji">🌈</span>
+      <span class="logo-text">Mood Tracker</span>
+    </a>
+    <nav class="site-nav">
+      <a href="/proxy/5000/" class="nav-link">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </a>
+      <a href="history" class="nav-link active">
+        <span class="nav-icon">📜</span>
+        <span>My Quotes</span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <section class="hero">
+      <h1>📜 My Quotes</h1>
+      <p class="hero-sub">All your special quotes from the past!</p>
+    </section>
+
+    {% if entries %}
+    <ul class="history-list">
+      {% for entry in entries %}
+      <li class="history-card" data-mood="{{ entry.mood }}">
+        <div class="history-card-header">
+          <span class="history-emojis">{{ entry.mood_emoji }} {{ entry.activity_emoji }}</span>
+          <time class="history-time" datetime="{{ entry.created_at }}">{{ entry.time_display }}</time>
+        </div>
+        <p class="history-message">{{ entry.message }}</p>
+        <blockquote class="history-quote">"{{ entry.quote }}"</blockquote>
+        <div class="history-tags">
+          <span class="tag">{{ entry.mood | capitalize }}</span>
+          <span class="tag">{{ entry.activity | capitalize }}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-emoji">🌟</span>
+      <h2>No quotes yet!</h2>
+      <p>Go to Home and create your first special quote.</p>
+      <a href="/proxy/5000/" class="btn-submit">Let's Go! 🚀</a>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    <p>Made with 💖 — track your feelings!</p>
+  </footer>
+</body>
+</html>
